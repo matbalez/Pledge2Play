@@ -43,8 +43,14 @@ def create_game_post():
     """Create a new game"""
     try:
         player_id = get_player_id()
-        logger.info(f"Creating game with player_id: {player_id}")
-        game = GameService.create_game(player_id)
+        player_name = request.form.get('player_name', '').strip()
+        
+        if not player_name:
+            flash('Please enter your name', 'error')
+            return redirect(url_for('create_game'))
+        
+        logger.info(f"Creating game with player_id: {player_id}, name: {player_name}")
+        game = GameService.create_game(player_id, player_name)
         
         # Ensure session is saved before redirect
         session['player_id'] = player_id
@@ -106,8 +112,14 @@ def join_game(game_id):
             return redirect(url_for('index'))
         
         player_id = get_player_id()
-        logger.info(f"Player {player_id} explicitly joining game {game_id}")
-        GameService.join_game(game_id, player_id)
+        player_name = request.form.get('player_name', '').strip()
+        
+        if not player_name:
+            flash('Please enter your name', 'error')
+            return redirect(url_for('game_room', game_id=game_id))
+        
+        logger.info(f"Player {player_id} ({player_name}) explicitly joining game {game_id}")
+        GameService.join_game(game_id, player_id, player_name)
         
         flash('You have joined the game!', 'success')
         return redirect(url_for('game_room', game_id=game_id))

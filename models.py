@@ -24,6 +24,8 @@ class Game(db.Model):
     # Players
     player1_id = db.Column(db.String(100), nullable=True)
     player2_id = db.Column(db.String(100), nullable=True)
+    player1_name = db.Column(db.String(100), nullable=True)
+    player2_name = db.Column(db.String(100), nullable=True)
     
     # Staking information
     player1_invoice_index = db.Column(db.String(200), nullable=True)

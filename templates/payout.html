@@ -14,7 +14,7 @@
             <div class="card-body">
                 <div class="text-center mb-4">
                     <i class="fas fa-crown text-warning" style="font-size: 4rem;"></i>
-                    <h5 class="mt-3">You Won Player {{ player_num }}!</h5>
+                    <h5 class="mt-3">You Won, {{ game.player1_name if game.winner_player == 1 else game.player2_name }}!</h5>
                     <div class="alert alert-success">
                         <h6>Game Results:</h6>
                         <p class="mb-2">

@@ -8,21 +8,22 @@ logger = logging.getLogger(__name__)
 
 class GameService:
     @staticmethod
-    def create_game(player1_id):
+    def create_game(player1_id, player1_name):
         """Create a new game room"""
         game = Game(
             player1_id=player1_id,
+            player1_name=player1_name,
             state=GameState.WAITING_FOR_PLAYER,
             expires_at=datetime.utcnow() + timedelta(hours=2)  # Games expire after 2 hours
         )
         db.session.add(game)
         db.session.commit()
         
-        logger.info(f"Created new game {game.game_id} for player {player1_id}")
+        logger.info(f"Created new game {game.game_id} for player {player1_name} (ID: {player1_id})")
         return game
     
     @staticmethod
-    def join_game(game_id, player2_id):
+    def join_game(game_id, player2_id, player2_name):
         """Player 2 joins the game"""
         game = Game.query.filter_by(game_id=game_id).first()
         
@@ -38,10 +39,11 @@ class GameService:
             raise ValueError("Game has expired")
         
         game.player2_id = player2_id
+        game.player2_name = player2_name
         game.state = GameState.WAITING_FOR_STAKES
         db.session.commit()
         
-        logger.info(f"Player {player2_id} joined game {game_id}")
+        logger.info(f"Player {player2_name} (ID: {player2_id}) joined game {game_id}")
         return game
     
     @staticmethod

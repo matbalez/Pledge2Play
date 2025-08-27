@@ -41,7 +41,7 @@
                         <div class="card bg-dark border-primary">
                             <div class="card-body text-center">
                                 <i class="fas fa-user text-primary fs-1 mb-2"></i>
-                                <h6>Player 1 {{ '(You)' if player_num == 1 else '' }}</h6>
+                                <h6>{{ game.player1_name or 'Player 1' }} {{ '(You)' if player_num == 1 else '' }}</h6>
                                 <div class="mt-2">
                                     {% if game.player1_staked %}
                                         <span class="badge bg-success">
@@ -60,7 +60,7 @@
                         <div class="card bg-dark border-success">
                             <div class="card-body text-center">
                                 <i class="fas fa-user text-success fs-1 mb-2"></i>
-                                <h6>Player 2 {{ '(You)' if player_num == 2 else '' }}</h6>
+                                <h6>{{ game.player2_name or 'Player 2' }} {{ '(You)' if player_num == 2 else '' }}</h6>
                                 <div class="mt-2">
                                     {% if not game.player2_id %}
                                         <span class="badge bg-secondary">
@@ -88,10 +88,13 @@
                         <div class="text-center">
                             <div class="alert alert-warning">
                                 <h5 class="alert-heading">
-                                    <i class="fas fa-info-circle me-2"></i>Join This Game?
+                                    <i class="fas fa-info-circle me-2"></i>Join This Game
                                 </h5>
-                                <p>Click the button below to join this game as Player 2</p>
+                                <p>You're about to challenge <strong>{{ game.player1_name }}</strong>!</p>
                                 <form action="{{ url_for('join_game', game_id=game.game_id) }}" method="POST">
+                                    <div class="mb-3">
+                                        <input type="text" class="form-control form-control-lg" name="player_name" required maxlength="50" placeholder="Enter your name">
+                                    </div>
                                     <button type="submit" class="btn btn-success btn-lg">
                                         <i class="fas fa-sign-in-alt me-2"></i>Join Game Room
                                     </button>
@@ -136,7 +139,7 @@
                             <div class="alert alert-success">
                                 <h6><i class="fas fa-dice me-2"></i>Random Number: {{ game.random_number }}</h6>
                                 <h5>
-                                    Winner: Player {{ game.winner_player }}
+                                    Winner: {{ game.player1_name if game.winner_player == 1 else game.player2_name }}
                                     {% if player_num == game.winner_player %}
                                         <span class="badge bg-warning ms-2">That's You!</span>
                                     {% endif %}
