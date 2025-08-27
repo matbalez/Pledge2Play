@@ -1,8 +1,12 @@
 # Overview
 
-Pledge2Play is a Bitcoin Lightning Network gaming application where two players compete by staking Bitcoin. Players join game rooms, each stakes 1,000 satoshis, and the winner (determined by a random number generator - even numbers favor Player 1, odd numbers favor Player 2) receives the full 2,000 satoshi prize via Lightning Network payment.
+Pledge2Play is an open-source Bitcoin Lightning Network gaming application where two players compete by staking Bitcoin. Players join game rooms, each stakes 1,000 satoshis, and the winner (determined by a random number generator - even numbers favor Player 1, odd numbers favor Player 2) receives the full 2,000 satoshi prize via Lightning Network payment.
 
 The application provides a simple web interface for creating and joining games, handles Bitcoin staking through Lightning invoices, manages game state progression, and facilitates instant Bitcoin payouts to winners.
+
+## License
+
+This project is released under the MIT License, making it free and open source for anyone to use, modify, and distribute.
 
 # User Preferences
 
