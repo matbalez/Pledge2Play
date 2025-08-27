@@ -176,6 +176,8 @@
     </div>
 </div>
 
+<!-- QR Code Generation Library -->
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <script>
 let gameId = '{{ game.game_id }}';
 let playerNum = {{ player_num }};
@@ -300,21 +302,30 @@ function copyInvoice() {
 }
 
 function generateQRCode(invoice) {
-    // Simple QR code placeholder - in production you'd use a proper QR code library
+    // Generate actual QR code for Lightning invoice
     const qrDiv = document.getElementById('invoiceQR');
-    qrDiv.innerHTML = `
-        <div class="border p-3 bg-white text-dark rounded">
-            <div class="text-center">
-                <i class="fas fa-qrcode" style="font-size: 100px;"></i>
-                <div class="mt-2">
-                    <small>QR Code for Lightning Invoice</small>
-                </div>
-            </div>
-        </div>
-        <small class="text-muted mt-2 d-block">
-            Note: In production, this would show an actual QR code
-        </small>
-    `;
+    qrDiv.innerHTML = '';
+    
+    // Create container for QR code
+    const qrContainer = document.createElement('div');
+    qrContainer.className = 'border p-3 bg-white text-dark rounded text-center';
+    qrDiv.appendChild(qrContainer);
+    
+    // Generate QR code
+    new QRCode(qrContainer, {
+        text: invoice.toUpperCase(), // Lightning invoices are typically uppercase
+        width: 256,
+        height: 256,
+        colorDark: "#000000",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.L
+    });
+    
+    // Add label below QR code
+    const label = document.createElement('div');
+    label.className = 'mt-2';
+    label.innerHTML = '<small class="text-dark">Scan with Lightning Wallet to Pay 1,000 sats</small>';
+    qrContainer.appendChild(label);
 }
 
 // Cleanup intervals when page unloads
