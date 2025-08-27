@@ -11,13 +11,13 @@
                     <i class="fas fa-gamepad me-2"></i>
                     Game Room: {{ game.game_id[:8] }}...
                 </h4>
-                <span class="badge bg-{{ 'success' if game.state == 'game_complete' else 'warning' }}">
-                    {{ game.state.replace('_', ' ').title() }}
+                <span class="badge bg-{{ 'success' if game.state.value == 'game_complete' else 'warning' }}">
+                    {{ game.state.value.replace('_', ' ').title() }}
                 </span>
             </div>
             <div class="card-body">
                 <!-- Share URL -->
-                {% if game.state == 'waiting_for_player' %}
+                {% if game.state.value == 'waiting_for_player' %}
                 <div class="alert alert-info">
                     <h6 class="alert-heading">
                         <i class="fas fa-share me-2"></i>Share This Game
@@ -83,13 +83,13 @@
 
                 <!-- Game Actions -->
                 <div id="gameActions">
-                    {% if game.state == 'waiting_for_player' %}
+                    {% if game.state.value == 'waiting_for_player' %}
                         <div class="text-center">
                             <div class="spinner-border text-primary me-2" role="status"></div>
                             <h5>Waiting for another player to join...</h5>
                         </div>
                     
-                    {% elif game.state in ['waiting_for_stakes', 'player1_staked', 'player2_staked'] %}
+                    {% elif game.state.value in ['waiting_for_stakes', 'player1_staked', 'player2_staked'] %}
                         {% set player_staked = (player_num == 1 and game.player1_staked) or (player_num == 2 and game.player2_staked) %}
                         
                         {% if not player_staked %}
@@ -107,7 +107,7 @@
                             </div>
                         {% endif %}
                     
-                    {% elif game.state == 'both_staked' %}
+                    {% elif game.state.value == 'both_staked' %}
                         <div class="text-center">
                             <h5 class="mb-3">Both Players Staked! Ready to Play!</h5>
                             <button class="btn btn-success btn-lg" onclick="playGame()">
@@ -115,7 +115,7 @@
                             </button>
                         </div>
                     
-                    {% elif game.state == 'game_complete' %}
+                    {% elif game.state.value == 'game_complete' %}
                         <div class="text-center">
                             <h5 class="mb-3">Game Complete!</h5>
                             <div class="alert alert-success">
@@ -196,7 +196,7 @@ function checkGameStatus() {
     fetch(`/api/game/${gameId}/status`)
         .then(response => response.json())
         .then(data => {
-            if (data.state !== '{{ game.state }}') {
+            if (data.state !== '{{ game.state.value }}') {
                 location.reload();
             }
         })
