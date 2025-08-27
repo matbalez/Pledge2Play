@@ -12,6 +12,9 @@ def get_player_id():
     """Get or create a unique player ID for the session"""
     if 'player_id' not in session:
         session['player_id'] = str(uuid.uuid4())
+        session.permanent = True
+        session.modified = True  # Force session to save
+        logger.info(f"Created new player_id: {session['player_id']}")
     return session['player_id']
 
 @app.route('/')
@@ -40,7 +43,12 @@ def create_game_post():
     """Create a new game"""
     try:
         player_id = get_player_id()
+        logger.info(f"Creating game with player_id: {player_id}")
         game = GameService.create_game(player_id)
+        
+        # Ensure session is saved before redirect
+        session['player_id'] = player_id
+        session.modified = True
         
         flash(f'Game created! Share this URL with another player: {request.host_url}game/{game.game_id}', 'success')
         return redirect(url_for('game_room', game_id=game.game_id))
@@ -60,6 +68,7 @@ def game_room(game_id):
             return redirect(url_for('index'))
         
         player_id = get_player_id()
+        logger.info(f"Game room accessed by player_id: {player_id}, Game player1: {game.player1_id}, Game player2: {game.player2_id}")
         
         # Determine if this player is player 1 or 2
         player_num = None
