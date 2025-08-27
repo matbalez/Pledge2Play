@@ -124,7 +124,7 @@ def check_stake_payment(game_id):
         # Check payment status with Lexe
         payment_status = lexe_service.check_payment_status(payment_index)
         
-        if payment_status.get('status') == 'completed':
+        if payment_status.get('payment', {}).get('status') == 'completed':
             # Mark player as staked
             game = GameService.get_game(game_id)
             player_id = get_player_id()
