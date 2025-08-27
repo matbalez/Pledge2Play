@@ -37,7 +37,7 @@
                         </a>
                     </div>
                 {% else %}
-                    <form method="POST">
+                    <form method="POST" id="payoutForm">
                         <div class="mb-3">
                             <label for="payout_invoice" class="form-label">
                                 <i class="fas fa-bolt me-2"></i>Lightning Invoice for 2,000 Sats
@@ -68,9 +68,15 @@
                         </div>
 
                         <div class="d-grid">
-                            <button type="submit" class="btn btn-success btn-lg">
-                                <i class="fas fa-paper-plane me-2"></i>
-                                Send Payment to My Invoice
+                            <button type="submit" class="btn btn-success btn-lg" id="payoutButton">
+                                <span id="buttonContent">
+                                    <i class="fas fa-paper-plane me-2"></i>
+                                    Send Payment to My Invoice
+                                </span>
+                                <span id="buttonSpinner" style="display: none;">
+                                    <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                                    Processing Payment...
+                                </span>
                             </button>
                         </div>
                     </form>
@@ -92,4 +98,25 @@
         </div>
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const payoutForm = document.getElementById('payoutForm');
+    
+    if (payoutForm) {
+        payoutForm.addEventListener('submit', function(e) {
+            const payoutButton = document.getElementById('payoutButton');
+            const buttonContent = document.getElementById('buttonContent');
+            const buttonSpinner = document.getElementById('buttonSpinner');
+            
+            // Show spinner and hide normal content
+            buttonContent.style.display = 'none';
+            buttonSpinner.style.display = 'inline-block';
+            
+            // Disable the button to prevent multiple submissions
+            payoutButton.disabled = true;
+        });
+    }
+});
+</script>
 {% endblock %}
