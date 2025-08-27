@@ -19,6 +19,17 @@ def index():
     """Home page"""
     return render_template('index.html')
 
+@app.route('/games')
+def list_games():
+    """List active games"""
+    try:
+        games = GameService.get_active_games()
+        return render_template('game_list.html', games=games)
+    except Exception as e:
+        logger.error(f"Failed to list games: {e}")
+        flash('Failed to load games', 'error')
+        return redirect(url_for('index'))
+
 @app.route('/create')
 def create_game():
     """Show create game page"""
@@ -58,11 +69,13 @@ def game_room(game_id):
             player_num = 2
         elif game.state == GameState.WAITING_FOR_PLAYER:
             # New player joining
+            logger.info(f"New player {player_id} joining game {game_id}")
             GameService.join_game(game_id, player_id)
             player_num = 2
             game = GameService.get_game(game_id)  # Refresh game state
         else:
-            flash('Game is full or not accepting new players', 'error')
+            logger.warning(f"Player {player_id} cannot join game {game_id}. Game state: {game.state.value}, Player1: {game.player1_id}, Player2: {game.player2_id}")
+            flash(f'Game is full or not accepting new players. Current state: {game.state.value}', 'error')
             return redirect(url_for('index'))
         
         return render_template('game_room.html', game=game, player_num=player_num)

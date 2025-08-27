@@ -141,6 +141,15 @@ class GameService:
         return Game.query.filter_by(game_id=game_id).first()
     
     @staticmethod
+    def get_active_games():
+        """Get all active games (not completed or expired)"""
+        games = Game.query.filter(
+            Game.state != GameState.GAME_COMPLETE,
+            Game.expires_at > datetime.utcnow()
+        ).order_by(Game.created_at.desc()).limit(20).all()
+        return games
+    
+    @staticmethod
     def cleanup_expired_games():
         """Clean up expired games"""
         expired_games = Game.query.filter(

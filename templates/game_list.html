@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}Active Games - Pledge2Play{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">
+                    <i class="fas fa-list me-2"></i>
+                    Active Games
+                </h4>
+                <a href="{{ url_for('create_game') }}" class="btn btn-sm btn-primary">
+                    <i class="fas fa-plus me-1"></i>Create New Game
+                </a>
+            </div>
+            <div class="card-body">
+                {% if games %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Game ID</th>
+                                <th>Status</th>
+                                <th>Players</th>
+                                <th>Stakes</th>
+                                <th>Created</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for game in games %}
+                            <tr>
+                                <td>
+                                    <code>{{ game.game_id[:8] }}...</code>
+                                </td>
+                                <td>
+                                    <span class="badge bg-{{ 
+                                        'warning' if game.state.value == 'waiting_for_player' else
+                                        'info' if game.state.value == 'waiting_for_stakes' else
+                                        'primary' if 'staked' in game.state.value else
+                                        'success' if game.state.value == 'both_staked' else
+                                        'secondary' 
+                                    }}">
+                                        {{ game.state.value.replace('_', ' ').title() }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="text-muted">
+                                        {% if game.player2_id %}
+                                            <i class="fas fa-users text-success"></i> 2/2
+                                        {% else %}
+                                            <i class="fas fa-user-clock text-warning"></i> 1/2
+                                        {% endif %}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="d-flex gap-2">
+                                        {% if game.player1_staked %}
+                                            <span class="badge bg-success">P1 ✓</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">P1 -</span>
+                                        {% endif %}
+                                        {% if game.player2_staked %}
+                                            <span class="badge bg-success">P2 ✓</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">P2 -</span>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                                <td>
+                                    <small class="text-muted">
+                                        {{ game.created_at.strftime('%H:%M:%S') }}
+                                    </small>
+                                </td>
+                                <td>
+                                    {% if game.state.value == 'waiting_for_player' %}
+                                        <a href="{{ url_for('game_room', game_id=game.game_id) }}" class="btn btn-sm btn-success">
+                                            <i class="fas fa-play me-1"></i>Join
+                                        </a>
+                                    {% else %}
+                                        <a href="{{ url_for('game_room', game_id=game.game_id) }}" class="btn btn-sm btn-outline-secondary">
+                                            <i class="fas fa-eye me-1"></i>View
+                                        </a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="mt-3 text-muted">
+                    <small>
+                        <i class="fas fa-info-circle me-1"></i>
+                        Games expire after 2 hours of inactivity. Only showing the most recent 20 games.
+                    </small>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-gamepad text-muted fs-1 mb-3"></i>
+                    <p class="text-muted">No active games at the moment</p>
+                    <a href="{{ url_for('create_game') }}" class="btn btn-primary">
+                        <i class="fas fa-plus me-2"></i>Create First Game
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
