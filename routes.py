@@ -77,11 +77,9 @@ def game_room(game_id):
         elif game.player2_id == player_id:
             player_num = 2
         elif game.state == GameState.WAITING_FOR_PLAYER:
-            # New player joining
-            logger.info(f"New player {player_id} joining game {game_id}")
-            GameService.join_game(game_id, player_id)
-            player_num = 2
-            game = GameService.get_game(game_id)  # Refresh game state
+            # Show join button instead of auto-joining
+            logger.info(f"Player {player_id} viewing game {game_id} - not auto-joining")
+            player_num = None  # Not a player yet
         else:
             logger.warning(f"Player {player_id} cannot join game {game_id}. Game state: {game.state.value}, Player1: {game.player1_id}, Player2: {game.player2_id}")
             flash(f'Game is full or not accepting new players. Current state: {game.state.value}', 'error')
@@ -91,6 +89,31 @@ def game_room(game_id):
         
     except Exception as e:
         logger.error(f"Error accessing game room {game_id}: {e}")
+        flash(str(e), 'error')
+        return redirect(url_for('index'))
+
+@app.route('/game/<game_id>/join', methods=['POST'])
+def join_game(game_id):
+    """Explicitly join a game room"""
+    try:
+        game = GameService.get_game(game_id)
+        if not game:
+            flash('Game not found', 'error')
+            return redirect(url_for('index'))
+        
+        if game.state != GameState.WAITING_FOR_PLAYER:
+            flash('Game is not accepting new players', 'error')
+            return redirect(url_for('index'))
+        
+        player_id = get_player_id()
+        logger.info(f"Player {player_id} explicitly joining game {game_id}")
+        GameService.join_game(game_id, player_id)
+        
+        flash('You have joined the game!', 'success')
+        return redirect(url_for('game_room', game_id=game_id))
+        
+    except Exception as e:
+        logger.error(f"Failed to join game {game_id}: {e}")
         flash(str(e), 'error')
         return redirect(url_for('index'))
 
