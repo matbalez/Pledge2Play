@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="text-center mb-5">
+            <h1 class="display-4 fw-bold mb-3">
+                <i class="fas fa-bolt text-warning me-3"></i>
+                Welcome to Pledge2Play
+            </h1>
+            <p class="lead text-muted">
+                Stake Bitcoin, play games, and win Lightning payments in real-time!
+            </p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="card h-100 border-warning">
+                    <div class="card-body text-center">
+                        <i class="fas fa-gamepad text-warning fs-1 mb-3"></i>
+                        <h5 class="card-title">Create a Game</h5>
+                        <p class="card-text text-muted">
+                            Start a new game room and invite another player to compete
+                        </p>
+                        <a href="{{ url_for('create_game') }}" class="btn btn-warning">
+                            <i class="fas fa-plus me-2"></i>Create Game
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="card h-100 border-info">
+                    <div class="card-body text-center">
+                        <i class="fas fa-link text-info fs-1 mb-3"></i>
+                        <h5 class="card-title">Join a Game</h5>
+                        <p class="card-text text-muted">
+                            Have a game URL? Paste it below to join an existing game
+                        </p>
+                        <div class="input-group">
+                            <input type="text" class="form-control" placeholder="Game URL" id="gameUrl">
+                            <button class="btn btn-info" onclick="joinGame()">
+                                <i class="fas fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-5">
+            <div class="col-12">
+                <div class="card bg-dark border-secondary">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="fas fa-question-circle text-primary me-2"></i>
+                            How It Works
+                        </h5>
+                        <div class="row g-3">
+                            <div class="col-md-3 text-center">
+                                <div class="step-number bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-2" style="width: 40px; height: 40px;">1</div>
+                                <h6>Create or Join</h6>
+                                <small class="text-muted">Start a new game or join using a shared URL</small>
+                            </div>
+                            <div class="col-md-3 text-center">
+                                <div class="step-number bg-warning text-dark rounded-circle d-inline-flex align-items-center justify-content-center mb-2" style="width: 40px; height: 40px;">2</div>
+                                <h6>Stake Bitcoin</h6>
+                                <small class="text-muted">Both players stake 1,000 sats via Lightning</small>
+                            </div>
+                            <div class="col-md-3 text-center">
+                                <div class="step-number bg-success text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-2" style="width: 40px; height: 40px;">3</div>
+                                <h6>Play Game</h6>
+                                <small class="text-muted">Server generates random number, even/odd determines winner</small>
+                            </div>
+                            <div class="col-md-3 text-center">
+                                <div class="step-number bg-info text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-2" style="width: 40px; height: 40px;">4</div>
+                                <h6>Get Paid</h6>
+                                <small class="text-muted">Winner receives 2,000 sats via Lightning payout</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function joinGame() {
+    const url = document.getElementById('gameUrl').value;
+    if (!url) {
+        alert('Please enter a game URL');
+        return;
+    }
+    
+    // Extract game ID from URL
+    const match = url.match(/\/game\/([a-f0-9-]+)/);
+    if (match) {
+        window.location.href = '/game/' + match[1];
+    } else {
+        alert('Invalid game URL format');
+    }
+}
+</script>
+{% endblock %}

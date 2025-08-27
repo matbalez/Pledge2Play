@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}Claim Payout - Pledge2Play{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card border-success">
+            <div class="card-header bg-success text-white">
+                <h4 class="card-title mb-0">
+                    <i class="fas fa-trophy me-2"></i>Congratulations, Winner!
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-4">
+                    <i class="fas fa-crown text-warning" style="font-size: 4rem;"></i>
+                    <h5 class="mt-3">You Won Player {{ player_num }}!</h5>
+                    <div class="alert alert-success">
+                        <h6>Game Results:</h6>
+                        <p class="mb-2">
+                            <strong>Random Number:</strong> {{ game.random_number }}
+                            ({{ "Even" if game.random_number % 2 == 0 else "Odd" }})
+                        </p>
+                        <p class="mb-0">
+                            <strong>Prize:</strong> 2,000 sats
+                        </p>
+                    </div>
+                </div>
+
+                {% if game.payout_completed %}
+                    <div class="alert alert-success text-center">
+                        <i class="fas fa-check-circle fs-1 text-success"></i>
+                        <h5 class="mt-2">Payout Completed!</h5>
+                        <p>Your Lightning payment has been sent successfully.</p>
+                        <a href="{{ url_for('index') }}" class="btn btn-primary">
+                            <i class="fas fa-home me-2"></i>Back to Home
+                        </a>
+                    </div>
+                {% else %}
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label for="payout_invoice" class="form-label">
+                                <i class="fas fa-bolt me-2"></i>Lightning Invoice for 2,000 Sats
+                            </label>
+                            <textarea 
+                                class="form-control" 
+                                id="payout_invoice" 
+                                name="payout_invoice" 
+                                rows="4"
+                                placeholder="Paste your Lightning Network invoice here (must be for exactly 2,000 sats)"
+                                required
+                            ></textarea>
+                            <div class="form-text">
+                                Generate an invoice for exactly 2,000 sats from your Lightning wallet and paste it above.
+                            </div>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <h6 class="alert-heading">
+                                <i class="fas fa-info-circle me-2"></i>How to Get a Lightning Invoice
+                            </h6>
+                            <ol class="mb-0">
+                                <li>Open your Lightning wallet (Phoenix, Muun, etc.)</li>
+                                <li>Create a new invoice for <strong>exactly 2,000 sats</strong></li>
+                                <li>Copy the invoice string (starts with "lnbc")</li>
+                                <li>Paste it in the field above</li>
+                            </ol>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fas fa-paper-plane me-2"></i>
+                                Send Payment to My Invoice
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="text-center mt-3">
+                        <small class="text-muted">
+                            <i class="fas fa-shield-alt me-1"></i>
+                            Your payout will be sent immediately via Lightning Network
+                        </small>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="text-center mt-3">
+            <a href="{{ url_for('game_room', game_id=game.game_id) }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Back to Game Room
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

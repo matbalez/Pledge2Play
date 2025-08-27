@@ -1,0 +1,326 @@
+{% extends "base.html" %}
+
+{% block title %}Game Room {{ game.game_id[:8] }} - Pledge2Play{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">
+                    <i class="fas fa-gamepad me-2"></i>
+                    Game Room: {{ game.game_id[:8] }}...
+                </h4>
+                <span class="badge bg-{{ 'success' if game.state == 'game_complete' else 'warning' }}">
+                    {{ game.state.replace('_', ' ').title() }}
+                </span>
+            </div>
+            <div class="card-body">
+                <!-- Share URL -->
+                {% if game.state == 'waiting_for_player' %}
+                <div class="alert alert-info">
+                    <h6 class="alert-heading">
+                        <i class="fas fa-share me-2"></i>Share This Game
+                    </h6>
+                    <div class="input-group">
+                        <input type="text" class="form-control" id="shareUrl" 
+                               value="{{ request.host_url }}game/{{ game.game_id }}" readonly>
+                        <button class="btn btn-outline-primary" onclick="copyUrl()">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                    <small class="text-muted mt-2 d-block">
+                        Send this URL to another player to start the game
+                    </small>
+                </div>
+                {% endif %}
+
+                <!-- Players Status -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="card bg-dark border-primary">
+                            <div class="card-body text-center">
+                                <i class="fas fa-user text-primary fs-1 mb-2"></i>
+                                <h6>Player 1 {{ '(You)' if player_num == 1 else '' }}</h6>
+                                <div class="mt-2">
+                                    {% if game.player1_staked %}
+                                        <span class="badge bg-success">
+                                            <i class="fas fa-check me-1"></i>Staked
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-warning">
+                                            <i class="fas fa-clock me-1"></i>Waiting to Stake
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card bg-dark border-success">
+                            <div class="card-body text-center">
+                                <i class="fas fa-user text-success fs-1 mb-2"></i>
+                                <h6>Player 2 {{ '(You)' if player_num == 2 else '' }}</h6>
+                                <div class="mt-2">
+                                    {% if not game.player2_id %}
+                                        <span class="badge bg-secondary">
+                                            <i class="fas fa-hourglass me-1"></i>Waiting to Join
+                                        </span>
+                                    {% elif game.player2_staked %}
+                                        <span class="badge bg-success">
+                                            <i class="fas fa-check me-1"></i>Staked
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-warning">
+                                            <i class="fas fa-clock me-1"></i>Waiting to Stake
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Game Actions -->
+                <div id="gameActions">
+                    {% if game.state == 'waiting_for_player' %}
+                        <div class="text-center">
+                            <div class="spinner-border text-primary me-2" role="status"></div>
+                            <h5>Waiting for another player to join...</h5>
+                        </div>
+                    
+                    {% elif game.state in ['waiting_for_stakes', 'player1_staked', 'player2_staked'] %}
+                        {% set player_staked = (player_num == 1 and game.player1_staked) or (player_num == 2 and game.player2_staked) %}
+                        
+                        {% if not player_staked %}
+                            <div class="text-center">
+                                <h5 class="mb-3">Time to Stake Your Bitcoin!</h5>
+                                <p class="text-muted">You need to stake 1,000 sats to continue</p>
+                                <button class="btn btn-warning btn-lg" onclick="stakeBitcoin()">
+                                    <i class="fas fa-bitcoin me-2"></i>Stake 1,000 Sats
+                                </button>
+                            </div>
+                        {% else %}
+                            <div class="text-center">
+                                <div class="spinner-border text-success me-2" role="status"></div>
+                                <h5>Waiting for the other player to stake...</h5>
+                            </div>
+                        {% endif %}
+                    
+                    {% elif game.state == 'both_staked' %}
+                        <div class="text-center">
+                            <h5 class="mb-3">Both Players Staked! Ready to Play!</h5>
+                            <button class="btn btn-success btn-lg" onclick="playGame()">
+                                <i class="fas fa-play me-2"></i>Start Game
+                            </button>
+                        </div>
+                    
+                    {% elif game.state == 'game_complete' %}
+                        <div class="text-center">
+                            <h5 class="mb-3">Game Complete!</h5>
+                            <div class="alert alert-success">
+                                <h6><i class="fas fa-dice me-2"></i>Random Number: {{ game.random_number }}</h6>
+                                <h5>
+                                    Winner: Player {{ game.winner_player }}
+                                    {% if player_num == game.winner_player %}
+                                        <span class="badge bg-warning ms-2">That's You!</span>
+                                    {% endif %}
+                                </h5>
+                            </div>
+                            
+                            {% if player_num == game.winner_player and not game.payout_completed %}
+                                <a href="{{ url_for('payout_page', game_id=game.game_id) }}" class="btn btn-warning btn-lg">
+                                    <i class="fas fa-money-bill me-2"></i>Claim Your 2,000 Sats
+                                </a>
+                            {% elif game.payout_completed %}
+                                <div class="alert alert-info">
+                                    <i class="fas fa-check-circle me-2"></i>
+                                    Payout completed successfully!
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Invoice Modal -->
+<div class="modal fade" id="invoiceModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-bitcoin text-warning me-2"></i>Pay Invoice
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center">
+                <div id="invoiceQR"></div>
+                <div class="mt-3">
+                    <small class="text-muted">Scan with your Lightning wallet or copy the invoice below:</small>
+                    <div class="input-group mt-2">
+                        <input type="text" class="form-control" id="invoiceText" readonly>
+                        <button class="btn btn-outline-secondary" onclick="copyInvoice()">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <div class="spinner-border spinner-border-sm text-primary me-2" role="status"></div>
+                    <span>Waiting for payment...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let gameId = '{{ game.game_id }}';
+let playerNum = {{ player_num }};
+let currentPaymentIndex = null;
+let gameStatusInterval = null;
+let paymentCheckInterval = null;
+
+// Start polling for game status
+document.addEventListener('DOMContentLoaded', function() {
+    startGameStatusPolling();
+});
+
+function startGameStatusPolling() {
+    gameStatusInterval = setInterval(checkGameStatus, 2000);
+}
+
+function checkGameStatus() {
+    fetch(`/api/game/${gameId}/status`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.state !== '{{ game.state }}') {
+                location.reload();
+            }
+        })
+        .catch(console.error);
+}
+
+function stakeBitcoin() {
+    fetch(`/game/${gameId}/stake`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.error) {
+            alert('Error: ' + data.error);
+            return;
+        }
+        
+        currentPaymentIndex = data.payment_index;
+        document.getElementById('invoiceText').value = data.invoice;
+        
+        // Generate QR code placeholder
+        generateQRCode(data.invoice);
+        
+        // Show modal
+        new bootstrap.Modal(document.getElementById('invoiceModal')).show();
+        
+        // Start checking payment status
+        startPaymentCheck();
+    })
+    .catch(error => {
+        console.error('Error creating stake invoice:', error);
+        alert('Failed to create invoice');
+    });
+}
+
+function startPaymentCheck() {
+    paymentCheckInterval = setInterval(() => {
+        fetch(`/game/${gameId}/check_stake`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                payment_index: currentPaymentIndex
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'completed') {
+                clearInterval(paymentCheckInterval);
+                bootstrap.Modal.getInstance(document.getElementById('invoiceModal')).hide();
+                location.reload();
+            }
+        })
+        .catch(console.error);
+    }, 2000);
+}
+
+function playGame() {
+    fetch(`/game/${gameId}/play`, {
+        method: 'POST'
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.error) {
+            alert('Error: ' + data.error);
+            return;
+        }
+        
+        if (data.game_complete) {
+            location.reload();
+        }
+    })
+    .catch(error => {
+        console.error('Error playing game:', error);
+        alert('Failed to play game');
+    });
+}
+
+function copyUrl() {
+    const urlInput = document.getElementById('shareUrl');
+    urlInput.select();
+    document.execCommand('copy');
+    
+    // Show feedback
+    const btn = event.target.closest('button');
+    const originalHTML = btn.innerHTML;
+    btn.innerHTML = '<i class="fas fa-check"></i>';
+    setTimeout(() => {
+        btn.innerHTML = originalHTML;
+    }, 1000);
+}
+
+function copyInvoice() {
+    const invoiceInput = document.getElementById('invoiceText');
+    invoiceInput.select();
+    document.execCommand('copy');
+}
+
+function generateQRCode(invoice) {
+    // Simple QR code placeholder - in production you'd use a proper QR code library
+    const qrDiv = document.getElementById('invoiceQR');
+    qrDiv.innerHTML = `
+        <div class="border p-3 bg-white text-dark rounded">
+            <div class="text-center">
+                <i class="fas fa-qrcode" style="font-size: 100px;"></i>
+                <div class="mt-2">
+                    <small>QR Code for Lightning Invoice</small>
+                </div>
+            </div>
+        </div>
+        <small class="text-muted mt-2 d-block">
+            Note: In production, this would show an actual QR code
+        </small>
+    `;
+}
+
+// Cleanup intervals when page unloads
+window.addEventListener('beforeunload', function() {
+    if (gameStatusInterval) clearInterval(gameStatusInterval);
+    if (paymentCheckInterval) clearInterval(paymentCheckInterval);
+});
+</script>
+{% endblock %}

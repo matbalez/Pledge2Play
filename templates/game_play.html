@@ -1,0 +1,254 @@
+{% extends "base.html" %}
+
+{% block title %}Game Play - Pledge2Play{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">
+                    <i class="fas fa-dice me-2"></i>
+                    Game in Progress
+                </h4>
+                <span class="badge bg-warning">
+                    Both Players Ready
+                </span>
+            </div>
+            <div class="card-body">
+                <!-- Game Status -->
+                <div class="text-center mb-4">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card bg-dark border-primary">
+                                <div class="card-body">
+                                    <i class="fas fa-user-circle text-primary fs-1 mb-2"></i>
+                                    <h6>Player 1</h6>
+                                    <div class="badge bg-success">
+                                        <i class="fas fa-check me-1"></i>1,000 sats staked
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card bg-dark border-success">
+                                <div class="card-body">
+                                    <i class="fas fa-user-circle text-success fs-1 mb-2"></i>
+                                    <h6>Player 2</h6>
+                                    <div class="badge bg-success">
+                                        <i class="fas fa-check me-1"></i>1,000 sats staked
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Prize Pool -->
+                <div class="text-center mb-4">
+                    <div class="card bg-warning text-dark">
+                        <div class="card-body py-3">
+                            <h5 class="mb-1">
+                                <i class="fas fa-coins me-2"></i>
+                                Prize Pool: 2,000 sats
+                            </h5>
+                            <small>Winner takes all!</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Game Rules Reminder -->
+                <div class="alert alert-info mb-4">
+                    <h6 class="alert-heading">
+                        <i class="fas fa-info-circle me-2"></i>Game Rules
+                    </h6>
+                    <p class="mb-2">The server will generate a random number between 1 and 100:</p>
+                    <ul class="mb-0">
+                        <li><strong>Even number</strong> = Player 1 wins</li>
+                        <li><strong>Odd number</strong> = Player 2 wins</li>
+                    </ul>
+                </div>
+
+                <!-- Game Action Area -->
+                <div id="gameActionArea" class="text-center">
+                    <div id="readyToPlay" class="mb-4">
+                        <h5>Ready to Play!</h5>
+                        <p class="text-muted">Both players have staked their Bitcoin. Click below to start the game.</p>
+                        <button class="btn btn-success btn-lg" onclick="startGame()">
+                            <i class="fas fa-play me-2"></i>Generate Random Number
+                        </button>
+                    </div>
+
+                    <!-- Loading State -->
+                    <div id="gameLoading" class="d-none mb-4">
+                        <div class="spinner-border text-primary me-2" role="status"></div>
+                        <h5>Generating random number...</h5>
+                        <p class="text-muted">Please wait while the server determines the winner</p>
+                    </div>
+
+                    <!-- Game Result -->
+                    <div id="gameResult" class="d-none">
+                        <div class="card bg-success">
+                            <div class="card-body">
+                                <h4 class="text-white mb-3">
+                                    <i class="fas fa-trophy me-2"></i>Game Complete!
+                                </h4>
+                                <div class="row text-center text-white">
+                                    <div class="col-md-6">
+                                        <h5>Random Number</h5>
+                                        <div class="display-6 fw-bold" id="randomNumber">-</div>
+                                        <small id="numberType">-</small>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <h5>Winner</h5>
+                                        <div class="display-6 fw-bold" id="winner">-</div>
+                                        <small>Congratulations!</small>
+                                    </div>
+                                </div>
+                                <div class="mt-3">
+                                    <div id="winnerMessage" class="alert alert-warning d-none">
+                                        <strong>You won!</strong> Proceed to claim your 2,000 sats payout.
+                                    </div>
+                                    <div id="loserMessage" class="alert alert-secondary d-none">
+                                        Better luck next time! The other player won this round.
+                                    </div>
+                                </div>
+                                <div class="mt-3">
+                                    <button id="claimPayout" class="btn btn-warning btn-lg d-none" onclick="goToPayout()">
+                                        <i class="fas fa-money-bill me-2"></i>Claim 2,000 Sats
+                                    </button>
+                                    <a href="{{ url_for('index') }}" class="btn btn-secondary">
+                                        <i class="fas fa-home me-2"></i>Back to Home
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game History (if available) -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="fas fa-history me-2"></i>Game Information
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-4">
+                        <small class="text-muted">Game ID</small>
+                        <div class="fw-bold">{{ game.game_id[:12] if game else 'N/A' }}...</div>
+                    </div>
+                    <div class="col-md-4">
+                        <small class="text-muted">Started</small>
+                        <div class="fw-bold">{{ game.created_at.strftime('%H:%M') if game else 'N/A' }}</div>
+                    </div>
+                    <div class="col-md-4">
+                        <small class="text-muted">Stakes Confirmed</small>
+                        <div class="fw-bold text-success">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let gameId = '{{ game.game_id if game else '' }}';
+let playerNum = {{ player_num if player_num else 1 }};
+let gameInProgress = false;
+
+function startGame() {
+    if (gameInProgress) return;
+    
+    gameInProgress = true;
+    
+    // Show loading state
+    document.getElementById('readyToPlay').classList.add('d-none');
+    document.getElementById('gameLoading').classList.remove('d-none');
+    
+    // Make API call to play the game
+    fetch(`/game/${gameId}/play`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.error) {
+            alert('Error: ' + data.error);
+            resetGameState();
+            return;
+        }
+        
+        if (data.game_complete) {
+            showGameResult(data.random_number, data.winner_player);
+        }
+    })
+    .catch(error => {
+        console.error('Error playing game:', error);
+        alert('Failed to play game. Please try again.');
+        resetGameState();
+    });
+}
+
+function showGameResult(randomNumber, winnerPlayer) {
+    // Hide loading state
+    document.getElementById('gameLoading').classList.add('d-none');
+    
+    // Update result display
+    document.getElementById('randomNumber').textContent = randomNumber;
+    document.getElementById('numberType').textContent = randomNumber % 2 === 0 ? '(Even)' : '(Odd)';
+    document.getElementById('winner').textContent = `Player ${winnerPlayer}`;
+    
+    // Show appropriate message for current player
+    if (winnerPlayer === playerNum) {
+        document.getElementById('winnerMessage').classList.remove('d-none');
+        document.getElementById('claimPayout').classList.remove('d-none');
+    } else {
+        document.getElementById('loserMessage').classList.remove('d-none');
+    }
+    
+    // Show result area
+    document.getElementById('gameResult').classList.remove('d-none');
+    
+    // Add celebration animation for winner
+    if (winnerPlayer === playerNum) {
+        document.getElementById('gameResult').classList.add('winner-celebration');
+    }
+}
+
+function resetGameState() {
+    gameInProgress = false;
+    document.getElementById('gameLoading').classList.add('d-none');
+    document.getElementById('readyToPlay').classList.remove('d-none');
+}
+
+function goToPayout() {
+    if (gameId) {
+        window.location.href = `/game/${gameId}/payout`;
+    } else {
+        alert('Game ID not available');
+    }
+}
+
+// Auto-refresh game status in case of external updates
+setInterval(() => {
+    if (!gameInProgress && gameId) {
+        fetch(`/api/game/${gameId}/status`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.state === 'game_complete' && data.random_number) {
+                    showGameResult(data.random_number, data.winner_player);
+                }
+            })
+            .catch(console.error);
+    }
+}, 3000);
+</script>
+{% endblock %}

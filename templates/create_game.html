@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Create Game - Pledge2Play{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card border-warning">
+            <div class="card-header bg-warning text-dark">
+                <h4 class="card-title mb-0">
+                    <i class="fas fa-plus me-2"></i>Create New Game
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-4">
+                    <i class="fas fa-gamepad text-warning" style="font-size: 4rem;"></i>
+                    <h5 class="mt-3">Start Your Gaming Session</h5>
+                    <p class="text-muted">
+                        Create a game room where two players compete by staking Bitcoin
+                    </p>
+                </div>
+
+                <div class="alert alert-info">
+                    <h6 class="alert-heading">
+                        <i class="fas fa-info-circle me-2"></i>Game Rules
+                    </h6>
+                    <ul class="mb-0">
+                        <li>Each player stakes <strong>1,000 sats</strong></li>
+                        <li>Server generates a random number</li>
+                        <li>Even numbers = Player 1 wins</li>
+                        <li>Odd numbers = Player 2 wins</li>
+                        <li>Winner takes all <strong>2,000 sats</strong></li>
+                    </ul>
+                </div>
+
+                <form method="POST" class="d-grid">
+                    <button type="submit" class="btn btn-warning btn-lg">
+                        <i class="fas fa-rocket me-2"></i>Create Game Room
+                    </button>
+                </form>
+
+                <div class="text-center mt-3">
+                    <small class="text-muted">
+                        <i class="fas fa-lightning-bolt me-1"></i>
+                        Games are powered by Lightning Network payments
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
